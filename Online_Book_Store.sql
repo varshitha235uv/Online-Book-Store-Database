@@ -1,9 +1,6 @@
 -- Create Database
 CREATE DATABASE OnlineBookstore;
 
--- Switch to the database
-\c OnlineBookstore;
-
 -- Create Tables
 DROP TABLE IF EXISTS Books;
 CREATE TABLE Books (
@@ -34,26 +31,10 @@ CREATE TABLE Orders (
     Total_Amount NUMERIC(10, 2)
 );
 
+-- View all table records
 SELECT * FROM Books;
 SELECT * FROM Customers;
 SELECT * FROM Orders;
-
-
--- Import Data into Books Table
-COPY Books(Book_ID, Title, Author, Genre, Published_Year, Price, Stock) 
-FROM 'D:\Course Updates\30 Day Series\SQL\CSV\Books.csv' 
-CSV HEADER;
-
--- Import Data into Customers Table
-COPY Customers(Customer_ID, Name, Email, Phone, City, Country) 
-FROM 'D:\Course Updates\30 Day Series\SQL\CSV\Customers.csv' 
-CSV HEADER;
-
--- Import Data into Orders Table
-COPY Orders(Order_ID, Customer_ID, Book_ID, Order_Date, Quantity, Total_Amount) 
-FROM 'D:\Course Updates\30 Day Series\SQL\CSV\Orders.csv' 
-CSV HEADER;
-
 
 -- 1) Retrieve all books in the "Fiction" genre:
 SELECT * FROM Books
@@ -142,11 +123,12 @@ JOIN books b ON o.book_id=b.book_id
 GROUP BY b.Author;
 
 -- 7) List the cities where customers who spent over $30 are located:
-SELECT DISTINCT c.city,total_amount
-FROM orders o
-JOIN customers c
-ON o.customer_id=c.customer_id
-WHERE o.total_amount>30;
+SELECT c.city, SUM(o.total_amount) AS Total_Spent
+FROM Orders o
+JOIN Customers c
+ON o.customer_id = c.customer_id
+GROUP BY c.city
+HAVING SUM(o.total_amount) > 30;
 
 -- 8) Find the customer who spent the most on orders:
 SELECT c.customer_id, c.name, SUM(o.total_amount) AS Total_Spent
